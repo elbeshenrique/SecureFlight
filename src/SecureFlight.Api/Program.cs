@@ -30,7 +30,10 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddControllers();
 
-builder.Services.AddDbContext<SecureFlightDbContext>(options => options.UseInMemoryDatabase("SecureFlight"));
+builder.Services.AddDbContext<SecureFlightDbContext>(options =>
+{
+    options.UseInMemoryDatabase("SecureFlight");
+});
 builder.Services.AddScoped(typeof(IRepository<>), typeof(BaseRepository<>));
 builder.Services.AddScoped(typeof(IService<>), typeof(BaseService<>));
 
@@ -53,3 +56,5 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 app.UseHttpsRedirection();
 await app.RunAsync();
+
+public partial class Program { }

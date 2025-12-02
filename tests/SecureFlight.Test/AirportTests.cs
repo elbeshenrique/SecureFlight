@@ -1,29 +1,34 @@
 using System.Threading.Tasks;
+using Microsoft.VisualStudio.TestPlatform.TestHost;
 using Moq;
 using SecureFlight.Core.Entities;
 using SecureFlight.Core.Interfaces;
 using SecureFlight.Infrastructure.Repositories;
 using Xunit;
 
-namespace SecureFlight.Test
+namespace SecureFlight.Test;
+
+public class AirportTests
 {
-    public class AirportTests
+    public AirportTests()
     {
-        [Fact]
-        public async Task Update_Succeeds()
-        {
-            //Arrange
-            var testingContext = new SecureFlightDatabaseTestContext();
-            testingContext.CreateDatabase();
-            var repository = new BaseRepository<Airport>(testingContext);
-            var mockRepository = new Mock<IRepository<Airport>>();
-            //TODO: Add test code here
-            //Act
+        // var webApplicationFactory = new WebApplicationFactory<Program>();
+    }
+    
+    [Fact]
+    public async Task Update_Succeeds()
+    {
+        //Arrange
+        SecureFlightDatabaseTestContext testingContext = new();
+        testingContext.CreateDatabase();
+        BaseRepository<Airport> repository = new(testingContext);
+        Mock<IRepository<Airport>> mockRepository = new();
+        //TODO: Add test code here
+        //Act
+        
             
+        //Assert
             
-            //Assert
-            
-            testingContext.DisposeDatabase();
-        }
+        testingContext.DisposeDatabase();
     }
 }

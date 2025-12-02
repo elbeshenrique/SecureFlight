@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using SecureFlight.Api.Utils;
+using SecureFlight.Core;
 using SecureFlight.Core.DataTransferObjects;
 using SecureFlight.Core.Entities;
 using SecureFlight.Core.Interfaces;
@@ -19,7 +20,7 @@ public class AirportsController(
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Get()
     {
-        var airports = await airportService.GetAllAsync();
+        OperationResult<IReadOnlyList<Airport>>? airports = await airportService.GetAllAsync();
         return airports.Succeeded
             ? Ok(airports.Result.Select(x => x.ToAirportDto()))
             : Problem(airports.ErrorResult.Message, statusCode: airports.ErrorResult.Code.ToHttpStatusCode(), title: "Error Retrieving Airports");
@@ -32,7 +33,7 @@ public class AirportsController(
 
     public async Task<IActionResult> Put([FromRoute] string code, AirportDataTransferObject airportDto)
     {
-        var airport = await airportRepository.GetByIdAsync(code);
+        Airport? airport = await airportRepository.GetByIdAsync(code);
         if (airport is null)
         {
             return Problem($"Airport with code '{code}' was not found", title: "Airport Not Found", statusCode: StatusCodes.Status404NotFound);
@@ -41,7 +42,12 @@ public class AirportsController(
         airport.City = airportDto.City;
         airport.Country = airportDto.Country;
         airport.Name = airportDto.Name;
-        var result = airportRepository.Update(airport);
+        Airport? result = await airportRepository.UpdateAsync(airport);
+        if (result is null)
+        {
+            return Problem($"Airport with code '{code}' was not found", title: "Airport Not Found", statusCode: StatusCodes.Status404NotFound);
+        }
+        
         return Ok(result.ToAirportDto());
     }
 }

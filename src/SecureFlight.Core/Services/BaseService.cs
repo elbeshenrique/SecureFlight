@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
+using SecureFlight.Core.DataTransferObjects;
 using SecureFlight.Core.Interfaces;
 
 namespace SecureFlight.Core.Services;
@@ -14,9 +15,20 @@ public class BaseService<TEntity>(IRepository<TEntity> repository) : IService<TE
         return OperationResult<IReadOnlyList<TEntity>>.Success(await repository.GetAllAsync());
     }
 
+    public Task<OperationResult<IReadOnlyList<TEntity>>> GetByOrigin(FlightDataTransferObject origin)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<OperationResult<IReadOnlyList<TEntity>>> GetByDestination(string destination)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<OperationResult<IReadOnlyList<TEntity>>> FilterAsync(Expression<Func<TEntity, bool>> predicate)
     {
-        return OperationResult<IReadOnlyList<TEntity>>.Success(await repository.FilterAsync(predicate));
+        IReadOnlyList<TEntity> result = await repository.FilterAsync(predicate);
+        return OperationResult<IReadOnlyList<TEntity>>.Success(result);
     }
 
     public async Task<OperationResult<TEntity>> FindAsync(params object[] keyValues)

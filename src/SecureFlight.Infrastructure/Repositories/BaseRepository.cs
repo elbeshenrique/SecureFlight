@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using SecureFlight.Core.Interfaces;
 
 namespace SecureFlight.Infrastructure.Repositories;
@@ -22,16 +23,17 @@ public class BaseRepository<TEntity>(SecureFlightDbContext context)
         return await context.Set<TEntity>().AsNoTracking().Where(predicate).ToListAsync();
     }
 
-    public TEntity Update(TEntity entity)
+    public async Task<TEntity> UpdateAsync(TEntity entity)
     {
-        var entry = context.Entry(entity);
-        entry.State = EntityState.Modified;
-        return entity;
+        EntityEntry<TEntity> result = context.Update(entity);
+        await SaveChangesAsync();
+        return result.Entity;
     }
 
     public async Task<TEntity> GetByIdAsync(params object[] keyValues)
     {
-        return await context.Set<TEntity>().FindAsync(keyValues);
+        TEntity result = await context.Set<TEntity>().FindAsync(keyValues);
+        return result;
     }
 
     public async Task<int> SaveChangesAsync() => await context.SaveChangesAsync();
